@@ -1,0 +1,40 @@
+.login-panel {
+  max-width: 560px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 20px 40px rgba(14, 47, 60, 0.12);
+}
+
+.section-label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2f697d;
+}
+
+.login-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.login-note {
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: #f2f7f9;
+  color: #45626c;
+}
+
+.validation-message {
+  color: #b42318;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .login-panel {
+    padding: 1rem;
+  }
+}

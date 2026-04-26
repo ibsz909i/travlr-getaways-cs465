@@ -1,0 +1,12 @@
+node_modules/
+app_admin/node_modules/
+app_admin/dist/
+app_admin/.angular/
+.playwright-cli/
+output/
+.DS_Store
+npm-debug.log*
+.server.pid
+artifacts/
+course_documents/
+Module One Assignment Guidelines and Rubric.html

@@ -1,0 +1,83 @@
+<section class="form-panel">
+  <div class="form-panel-header">
+    <div>
+      <p class="section-label">Travel</p>
+      <h3>{{ pageTitle }}</h3>
+      <p class="text-secondary mb-0">Use this form to create a trip or update an existing trip.</p>
+    </div>
+    <a class="btn btn-outline-secondary" routerLink="/trips">Back to trip list</a>
+  </div>
+
+  <div *ngIf="loading" class="loading-state" aria-live="polite">
+    Loading trip details...
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
+
+  <form *ngIf="!loading" class="trip-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label" for="order">Order</label>
+        <input id="order" class="form-control" type="number" formControlName="order" min="1" />
+      </div>
+
+      <div class="col-md-9">
+        <label class="form-label" for="code">Code</label>
+        <input id="code" class="form-control" type="text" formControlName="code" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="name">Name</label>
+        <input id="name" class="form-control" type="text" formControlName="name" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="date">Date</label>
+        <input id="date" class="form-control" type="text" formControlName="date" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="image">Image File</label>
+        <input id="image" class="form-control" type="text" formControlName="image" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="alt">Alt Text</label>
+        <input id="alt" class="form-control" type="text" formControlName="alt" />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="summary">Summary</label>
+        <textarea id="summary" class="form-control" rows="2" formControlName="summary"></textarea>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          id="description"
+          class="form-control"
+          rows="3"
+          formControlName="description"
+        ></textarea>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="details">Details</label>
+        <textarea id="details" class="form-control" rows="3" formControlName="details"></textarea>
+      </div>
+    </div>
+
+    <div class="validation-message" *ngIf="form.invalid && form.touched">
+      Complete all fields before saving the trip.
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving">
+        {{ saving ? 'Saving...' : submitLabel }}
+      </button>
+      <a class="btn btn-outline-secondary" routerLink="/trips">Cancel</a>
+    </div>
+  </form>
+</section>

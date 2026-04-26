@@ -1,0 +1,9 @@
+.trip-card {
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.trip-card img {
+  height: 200px;
+  object-fit: cover;
+}

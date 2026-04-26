@@ -1,0 +1,134 @@
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 32%),
+    linear-gradient(135deg, #0f3d4c 0%, #165b73 45%, #f0f4f5 45%, #f7fafb 100%);
+}
+
+.admin-sidebar {
+  padding: 2rem 1.5rem;
+  color: #f7fbfd;
+  background: rgba(7, 33, 43, 0.72);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.sidebar-kicker,
+.page-label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-sidebar h1,
+.admin-header h2 {
+  margin: 0.3rem 0 0;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sidebar-nav a {
+  color: #d7eef6;
+  text-decoration: none;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+.sidebar-nav a.active,
+.sidebar-nav a:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sidebar-nav a.is-disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.sidebar-user {
+  margin-top: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8f8fd;
+}
+
+.sidebar-user-label,
+.sidebar-user-copy {
+  margin: 0;
+}
+
+.sidebar-user-label {
+  font-size: 0.78rem;
+  opacity: 0.84;
+}
+
+.sidebar-user-copy {
+  margin-top: 0.35rem;
+  color: #cde6ee;
+  font-size: 0.92rem;
+}
+
+.admin-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-header {
+  color: #ffffff;
+  padding: 1.75rem 2rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-main {
+  padding: 0 2rem 2rem;
+}
+
+@media (max-width: 960px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    gap: 1.25rem;
+  }
+
+  .sidebar-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-header {
+    padding-top: 0.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .admin-main {
+    padding: 0 1rem 1.5rem;
+  }
+}

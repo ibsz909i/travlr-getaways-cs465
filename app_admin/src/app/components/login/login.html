@@ -1,0 +1,51 @@
+<section class="login-panel">
+  <div>
+    <p class="section-label">Admin Security</p>
+    <h3>Sign in to manage trips</h3>
+    <p class="text-secondary mb-0">
+      Use the admin login to turn on trip add, edit, and delete tools in the SPA.
+    </p>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
+
+  <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div>
+      <label class="form-label" for="email">Email</label>
+      <input
+        id="email"
+        class="form-control"
+        type="email"
+        formControlName="email"
+        placeholder="admin@travlr.com"
+        autocomplete="username"
+      />
+    </div>
+
+    <div>
+      <label class="form-label" for="password">Password</label>
+      <input
+        id="password"
+        class="form-control"
+        type="password"
+        formControlName="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+      />
+    </div>
+
+    <div class="login-note">
+      After a successful sign in, the admin trip list and edit screens will unlock.
+    </div>
+
+    <div class="validation-message" *ngIf="form.invalid && form.touched">
+      Enter both email and password before signing in.
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="signingIn">
+      {{ signingIn ? 'Signing In...' : 'Sign In' }}
+    </button>
+  </form>
+</section>

@@ -1,0 +1,58 @@
+{{> header}}
+			<div id="contents">
+				<div id="adbox">
+					<img src="/images/sea-sound.jpg" alt="Beach view">
+					<h1>{{pageTitle}}</h1>
+					<p>
+						{{heroText}}
+					</p>
+				</div>
+				<div id="main">
+					<div class="box">
+						<div>
+							<div>
+								<h3>Popular Trips</h3>
+								{{#if loadError}}
+								<p>{{loadError}}</p>
+								{{/if}}
+								{{#if showFeaturedTripsEmptyState}}
+								<p>No trips are available right now. Please check back soon.</p>
+								{{/if}}
+								<ul>
+									{{#each featuredTrips}}
+									<li>
+										<h4><a href="/travel">{{name}}</a></h4>
+										<span>{{date}}</span>
+										<p>
+											{{summary}}
+										</p>
+									</li>
+									{{/each}}
+								</ul>
+							</div>
+						</div>
+					</div>
+					<div id="testimonials" class="box">
+						<div>
+							<div>
+								<h3>Testimonials</h3>
+								<p>
+									"{{testimonial}}" <span>- <a href="/">{{testimonialName}}</a></span>
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="sidebar">
+					<div class="section">
+						<a href="/rooms"><img src="/images/rooms.png" alt="Rooms"></a>
+					</div>
+					<div class="section">
+						<a href="/travel"><img src="/images/dive-site.png" alt="Travel"></a>
+					</div>
+					<div class="section">
+						<a href="/meals"><img src="/images/food.png" alt="Meals"></a>
+					</div>
+				</div>
+			</div>
+{{> footer}}

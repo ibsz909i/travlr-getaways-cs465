@@ -1,0 +1,53 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div>
+      <p class="sidebar-kicker">Travlr Getaways</p>
+      <h1>Admin</h1>
+    </div>
+
+    <nav aria-label="Admin navigation" class="sidebar-nav">
+      @if (isLoggedIn) {
+        <a routerLink="/trips" routerLinkActive="active">Travel</a>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Login</a>
+      }
+      <a href="#" class="is-disabled" aria-disabled="true">Reservations</a>
+      <a href="#" class="is-disabled" aria-disabled="true">Users</a>
+      <a href="#" class="is-disabled" aria-disabled="true">Settings</a>
+    </nav>
+
+    @if (isLoggedIn) {
+      <div class="sidebar-user">
+        <p class="sidebar-user-label">Signed in as</p>
+        <strong>{{ currentUserName }}</strong>
+        <p class="sidebar-user-copy">Admin trip tools are enabled.</p>
+      </div>
+    }
+  </aside>
+
+  <div class="admin-content">
+    <header class="admin-header">
+      <div>
+        <p class="page-label">Client SPA</p>
+        <h2>Trip Management</h2>
+      </div>
+      <div class="header-actions">
+        <a
+          class="btn btn-outline-light"
+          href="http://localhost:3000/travel"
+          target="_blank"
+          rel="noreferrer"
+        >
+          View Public Travel Page
+        </a>
+        @if (isLoggedIn) {
+          <button class="btn btn-light" type="button" (click)="logout()">Log Out</button>
+        }
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

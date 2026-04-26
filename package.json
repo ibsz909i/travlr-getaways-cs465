@@ -1,0 +1,28 @@
+{
+  "name": "travlr",
+  "version": "1.0.0",
+  "description": "Module 4 Mongoose-backed Travlr Getaways app.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "inspect-db": "node scripts/check-trips.js",
+    "test-api": "node scripts/test-api.js",
+    "test-security": "node scripts/test-security.js",
+    "admin:start": "npm --prefix app_admin start",
+    "admin:build": "npm --prefix app_admin run build",
+    "admin:test": "npm --prefix app_admin run test -- --watch=false --browsers=ChromeHeadless"
+  },
+  "keywords": [
+    "express",
+    "node",
+    "travlr"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "hbs": "^4.2.0",
+    "mongodb-memory-server": "^11.0.1",
+    "mongoose": "^9.3.3"
+  }
+}

@@ -1,0 +1,36 @@
+{{> header}}
+			<div id="contents">
+				<div class="box">
+					<div>
+						<div class="body">
+							<h1>{{pageTitle}}</h1>
+							<h2>A Relaxed Beach Stay</h2>
+							{{#each intro}}
+							<p>
+								{{this}}
+							</p>
+							{{/each}}
+							<hr>
+							<div class="ads">
+								<h2>Our Crew</h2>
+								<p>
+									{{crewText}}
+								</p>
+								<h2>Amenities</h2>
+								<p>
+									{{amenitiesText}}
+								</p>
+							</div>
+							<h2>Our Guests</h2>
+							<p>
+								{{guestsText}}
+							</p>
+							<h2>Our Goal</h2>
+							<p>
+								{{goalText}}
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+{{> footer}}

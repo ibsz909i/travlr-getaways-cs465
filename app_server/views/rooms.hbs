@@ -1,0 +1,23 @@
+{{> header}}
+			<div id="contents">
+				<div class="box">
+					<div>
+						<div class="body">
+							<h1>{{pageTitle}}</h1>
+							<ul id="rooms">
+								{{#each rooms}}
+								<li>
+									<a href="/rooms"><img src="{{imagePath}}" alt="{{alt}}"></a>
+									<h2><a href="/rooms">{{name}}</a></h2>
+									<p>
+										{{description}}
+									</p>
+									<span class="rate">Rate: {{rate}}</span>
+								</li>
+								{{/each}}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+{{> footer}}

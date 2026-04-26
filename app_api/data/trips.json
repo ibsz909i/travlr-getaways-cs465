@@ -1,0 +1,46 @@
+[
+  {
+    "order": 1,
+    "code": "gale-reef",
+    "name": "Gale Reef",
+    "image": "reef1.jpg",
+    "alt": "Gale Reef",
+    "date": "March 10, 2026",
+    "summary": "A calm reef trip with clear water, bright fish, and an easy morning ride.",
+    "description": "Gale Reef is a calm place with clear water and colorful fish. It is a good choice for guests who want an easy and relaxing boat trip.",
+    "details": "Morning trips are popular because the water is usually quiet and the view is bright and clear."
+  },
+  {
+    "order": 2,
+    "code": "dawsons-reef",
+    "name": "Dawson's Reef",
+    "image": "reef2.jpg",
+    "alt": "Dawson's Reef",
+    "date": "March 14, 2026",
+    "summary": "A longer reef stop for guests who want coral views and a full day on the water.",
+    "description": "Dawson's Reef is great for guests who want to see coral, small sea life, and wide open water. Our guides can help new visitors feel safe and ready.",
+    "details": "This trip works well for couples, friends, or anyone who wants a longer day on the water."
+  },
+  {
+    "order": 3,
+    "code": "claires-reef",
+    "name": "Claire's Reef",
+    "image": "reef3.jpg",
+    "alt": "Claire's Reef",
+    "date": "March 18, 2026",
+    "summary": "A colorful reef with smooth water and great photo spots for a relaxed trip.",
+    "description": "Claire's Reef is one of our most popular stops. The area is known for bright fish, smooth water, and beautiful photo spots.",
+    "details": "It is a good pick if you want a fun trip that still feels simple and relaxed."
+  },
+  {
+    "order": 4,
+    "code": "sunset-bay",
+    "name": "Sunset Bay",
+    "image": "reef1.jpg",
+    "alt": "Sunset Bay",
+    "date": "April 20, 2026",
+    "summary": "An evening reef stop with calm water and warm sunset views.",
+    "description": "Sunset Bay is a relaxed trip for guests who want an easy ride and a quiet beach stop at the end of the day.",
+    "details": "This trip includes a short boat ride, beach time, and sunset views before returning to the resort."
+  }
+]

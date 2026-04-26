@@ -1,0 +1,39 @@
+{{> header}}
+			<div id="contents">
+				<div class="box">
+					<div>
+						<div id="news" class="body">
+							<div class="sidebar">
+								<h3>Latest News</h3>
+								<ul>
+									{{#each latestNews}}
+									<li>
+										<a href="/news">{{this}}</a>
+									</li>
+									{{/each}}
+								</ul>
+								<h3>Vacation Tips</h3>
+								<ul>
+									{{#each vacationTips}}
+									<li>
+										<a href="/news">{{this}}</a>
+									</li>
+									{{/each}}
+								</ul>
+							</div>
+							<div>
+								<h1>{{pageTitle}}</h1>
+								<img src="{{article.imagePath}}" alt="{{article.alt}}">
+								<h2>{{article.title}}</h2>
+								<span class="time">{{article.date}}<br> by: {{article.author}}</span>
+								{{#each article.paragraphs}}
+								<p>
+									{{this}}
+								</p>
+								{{/each}}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+{{> footer}}
