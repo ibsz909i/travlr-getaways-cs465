@@ -1,6 +1,50 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
 const { loadRuntimeConfig } = require("../app_api/config/runtime");
 const User = require("../app_api/models/user");
+const testSupport = require("./test-support");
+
+assert.equal(
+  Object.hasOwn(testSupport, "legacyAdminCredentials"),
+  false,
+  "Test support must not commit or export retired administrator credentials."
+);
+
+const exampleEnvironment = Object.fromEntries(
+  fs
+    .readFileSync(".env.example", "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => {
+      const separator = line.indexOf("=");
+      return [line.slice(0, separator), line.slice(separator + 1)];
+    })
+);
+
+assert.equal(
+  exampleEnvironment.ADMIN_EMAIL,
+  "",
+  ".env.example must not provide a usable administrator email."
+);
+assert.equal(
+  exampleEnvironment.ADMIN_PASSWORD,
+  "",
+  ".env.example must not provide a usable administrator password."
+);
+
+const unchangedExampleSetup = spawnSync(
+  process.execPath,
+  ["scripts/create-admin.js"],
+  {
+    cwd: process.cwd(),
+    env: exampleEnvironment,
+    encoding: "utf8",
+  }
+);
+
+assert.notEqual(unchangedExampleSetup.status, 0);
+assert.match(unchangedExampleSetup.stderr, /ADMIN_EMAIL/);
 
 assert.throws(
   () => loadRuntimeConfig({ environment: "production", env: {} }),

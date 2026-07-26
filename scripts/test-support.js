@@ -15,11 +15,6 @@ const testEnvironment = Object.freeze({
   TEST_ADMIN_PASSWORD: testAdmin.password,
 });
 
-const legacyAdminCredentials = Object.freeze({
-  email: ["admin", "@travlr", ".com"].join(""),
-  password: ["Travlr", "Admin!", "2026"].join(""),
-});
-
 const CONFIGURATION_KEYS = [
   "MONGODB_URI",
   "JWT_SECRET",
@@ -30,6 +25,8 @@ const CONFIGURATION_KEYS = [
   "ADMIN_NAME",
   "ADMIN_EMAIL",
   "ADMIN_PASSWORD",
+  "RETIRED_ADMIN_EMAIL",
+  "RETIRED_ADMIN_PASSWORD",
 ];
 
 function createProcessEnvironment(overrides = {}) {
@@ -113,7 +110,6 @@ async function login(baseUrl, credentials) {
 
 module.exports = {
   createProcessEnvironment,
-  legacyAdminCredentials,
   login,
   startServer,
   stopServer,

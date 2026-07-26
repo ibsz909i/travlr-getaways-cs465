@@ -6,7 +6,6 @@ const User = require("../app_api/models/user");
 const { closeConnection, openConnection } = require("../app_api/models/db");
 const {
   createProcessEnvironment,
-  legacyAdminCredentials,
   login,
   startServer,
   stopServer,
@@ -16,6 +15,22 @@ const {
 
 const port = process.env.PORT || "3002";
 const baseUrl = `http://127.0.0.1:${port}`;
+
+function getRetiredAdministratorCredentials() {
+  const email = String(process.env.RETIRED_ADMIN_EMAIL ?? "").trim();
+  const password = String(process.env.RETIRED_ADMIN_PASSWORD ?? "");
+
+  if (!email && !password) {
+    return undefined;
+  }
+
+  assert.ok(
+    email && password,
+    "RETIRED_ADMIN_EMAIL and RETIRED_ADMIN_PASSWORD must be supplied together."
+  );
+
+  return { email, password };
+}
 
 function runCommand(script, environment) {
   return spawnSync(process.execPath, [script], {
@@ -193,12 +208,16 @@ async function verifySecurity() {
   const serverProcess = await startServer(port);
 
   try {
-    const { response: legacyResponse } = await login(
-      baseUrl,
-      legacyAdminCredentials
-    );
+    const retiredCredentials = getRetiredAdministratorCredentials();
 
-    assert.equal(legacyResponse.status, 401);
+    if (retiredCredentials) {
+      const { response: retiredResponse } = await login(
+        baseUrl,
+        retiredCredentials
+      );
+
+      assert.equal(retiredResponse.status, 401);
+    }
 
     const invalidLoginResponse = await fetch(`${baseUrl}/api/login`, {
       method: "POST",
@@ -259,7 +278,11 @@ async function verifySecurity() {
     console.log("Security verification passed.");
     console.log("Production startup fails closed without required configuration");
     console.log("Normal databases receive no default administrator");
-    console.log("Known public administrator login -> 401");
+    console.log(
+      retiredCredentials
+        ? "Externally supplied retired administrator login -> 401"
+        : "Retired administrator rejection check skipped (no external credentials supplied)"
+    );
     console.log("Synthetic test administrator login -> 200");
     console.log("JWT tokens verify across processes with the explicit test secret");
   } finally {
