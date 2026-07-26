@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Trip } from '../../models/trip.model';
@@ -7,8 +7,9 @@ import { TripDataService } from '../../services/trip-data';
 
 @Component({
   selector: 'app-trip-form',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './trip-form.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trip-form.css',
 })
 export class TripForm implements OnInit {

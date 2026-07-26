@@ -1,17 +1,8 @@
 const crypto = require("node:crypto");
-
-let runtimeSecret;
+const { loadRuntimeConfig } = require("../config/runtime");
 
 function getJwtSecret() {
-  if (process.env.JWT_SECRET) {
-    return process.env.JWT_SECRET;
-  }
-
-  if (!runtimeSecret) {
-    runtimeSecret = crypto.randomBytes(48).toString("hex");
-  }
-
-  return runtimeSecret;
+  return loadRuntimeConfig().jwtSecret;
 }
 
 function encodeSegment(value) {
@@ -19,7 +10,10 @@ function encodeSegment(value) {
 }
 
 function signSegment(unsignedToken) {
-  return crypto.createHmac("sha256", getJwtSecret()).update(unsignedToken).digest("base64url");
+  return crypto
+    .createHmac("sha256", getJwtSecret())
+    .update(unsignedToken)
+    .digest("base64url");
 }
 
 function createToken(payload, expiresInSeconds = 60 * 60 * 4) {

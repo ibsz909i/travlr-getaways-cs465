@@ -10,13 +10,17 @@
     <a class="btn btn-primary" routerLink="/trips/new">Add a Trip</a>
   </div>
 
-  <div *ngIf="statusMessage" class="alert alert-success" role="status">
-    {{ statusMessage }}
-  </div>
+  @if (statusMessage) {
+    <div class="alert alert-success" role="status">
+      {{ statusMessage }}
+    </div>
+  }
 
-  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
-    {{ errorMessage }}
-  </div>
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
 
   <div class="toolbar">
     <label class="form-label" for="trip-search">Search Travel</label>
@@ -26,22 +30,29 @@
       type="search"
       [(ngModel)]="searchTerm"
       placeholder="Search by name, code, or summary"
-    />
+      />
   </div>
 
-  <div *ngIf="loading" class="loading-state" aria-live="polite">
-    Loading trips...
-  </div>
+  @if (loading) {
+    <div class="loading-state" aria-live="polite">
+      Loading trips...
+    </div>
+  }
 
-  <div *ngIf="!loading && filteredTrips.length === 0" class="empty-state">
-    No trips match your search right now.
-  </div>
+  @if (!loading && filteredTrips.length === 0) {
+    <div class="empty-state">
+      No trips match your search right now.
+    </div>
+  }
 
-  <div *ngIf="!loading && filteredTrips.length > 0" class="trip-grid">
-    <app-trip-card
-      *ngFor="let trip of filteredTrips"
-      [trip]="trip"
-      (deleteTrip)="deleteTrip($event)"
-    />
-  </div>
+  @if (!loading && filteredTrips.length > 0) {
+    <div class="trip-grid">
+      @for (trip of filteredTrips; track trip) {
+        <app-trip-card
+          [trip]="trip"
+          (deleteTrip)="deleteTrip($event)"
+          />
+      }
+    </div>
+  }
 </section>

@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
+const { loadRuntimeConfig } = require("../config/runtime");
 const tripsSeed = require("../data/trips.json");
-const usersSeed = require("../data/users.json");
 const Trip = require("./trip");
 const User = require("./user");
 
@@ -30,28 +30,50 @@ async function seedTrips() {
   console.log("Trips collection loaded with sample data.");
 }
 
-async function seedUsers() {
-  const totalUsers = await User.countDocuments();
+function requireTestValue(name) {
+  const value = String(process.env[name] ?? "").trim();
 
-  if (totalUsers > 0) {
-    return;
+  if (!value) {
+    throw new Error(`${name} is required for the test administrator.`);
   }
 
-  await User.insertMany(usersSeed);
-  console.log("Users collection loaded with sample data.");
+  return value;
+}
+
+async function seedTestAdministrator() {
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("The synthetic administrator is restricted to test mode.");
+  }
+
+  const name = requireTestValue("TEST_ADMIN_NAME");
+  const email = requireTestValue("TEST_ADMIN_EMAIL").toLowerCase();
+  const password = requireTestValue("TEST_ADMIN_PASSWORD");
+  const user = new User({
+    name,
+    email,
+    role: "admin",
+  });
+
+  user.setPassword(password);
+  await user.save();
+  console.log("Synthetic test administrator created.");
 }
 
 async function openConnection() {
-  let databaseUri = process.env.MONGODB_URI;
+  const config = loadRuntimeConfig();
+  let databaseUri = config.databaseUri;
 
-  if (!databaseUri) {
+  if (config.useMemoryDatabase) {
     memoryServer = await MongoMemoryServer.create();
     databaseUri = memoryServer.getUri("travlr");
   }
 
   await mongoose.connect(databaseUri);
   await seedTrips();
-  await seedUsers();
+
+  if (config.useMemoryDatabase) {
+    await seedTestAdministrator();
+  }
 }
 
 async function closeConnection() {

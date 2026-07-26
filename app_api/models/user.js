@@ -48,6 +48,16 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+userSchema.methods.setPassword = function setPassword(password) {
+  this.salt = crypto.randomBytes(16).toString("hex");
+  this.iterations = 210_000;
+  this.keylen = 64;
+  this.digest = "sha512";
+  this.hash = crypto
+    .pbkdf2Sync(password, this.salt, this.iterations, this.keylen, this.digest)
+    .toString("hex");
+};
+
 userSchema.methods.validPassword = function validPassword(password) {
   const candidateHash = crypto
     .pbkdf2Sync(password, this.salt, this.iterations, this.keylen, this.digest)

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Trip } from '../../models/trip.model';
 
@@ -6,6 +6,7 @@ import { Trip } from '../../models/trip.model';
   selector: 'app-trip-card',
   imports: [RouterLink],
   templateUrl: './trip-card.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trip-card.css',
 })
 export class TripCard {

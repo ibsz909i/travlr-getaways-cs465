@@ -6,42 +6,42 @@ import { TripDataService } from '../../services/trip-data';
 import { TripForm } from './trip-form';
 
 describe('TripForm', () => {
-  let component: TripForm;
-  let fixture: ComponentFixture<TripForm>;
-  const tripService = {
-    getTrip: jasmine.createSpy('getTrip'),
-    addTrip: jasmine.createSpy('addTrip').and.returnValue(of({})),
-    updateTrip: jasmine.createSpy('updateTrip').and.returnValue(of({})),
-  };
+    let component: TripForm;
+    let fixture: ComponentFixture<TripForm>;
+    const tripService = {
+        getTrip: vi.fn().mockName('getTrip'),
+        addTrip: vi.fn().mockName('addTrip').mockReturnValue(of({})),
+        updateTrip: vi.fn().mockName('updateTrip').mockReturnValue(of({})),
+    };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TripForm],
-      providers: [
-        provideRouter([]),
-        { provide: TripDataService, useValue: tripService },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              paramMap: {
-                get: () => null,
-              },
-            },
-          },
-        },
-      ],
-    }).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [TripForm],
+            providers: [
+                provideRouter([]),
+                { provide: TripDataService, useValue: tripService },
+                {
+                    provide: ActivatedRoute,
+                    useValue: {
+                        snapshot: {
+                            paramMap: {
+                                get: () => null,
+                            },
+                        },
+                    },
+                },
+            ],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(TripForm);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(TripForm);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('requires mock form data before saving', () => {
-    expect(component).toBeTruthy();
-    component['onSubmit']();
-    expect(component['form'].invalid).toBeTrue();
-    expect(tripService.addTrip).not.toHaveBeenCalled();
-  });
+    it('requires mock form data before saving', () => {
+        expect(component).toBeTruthy();
+        component['onSubmit']();
+        expect(component['form'].invalid).toBe(true);
+        expect(tripService.addTrip).not.toHaveBeenCalled();
+    });
 });

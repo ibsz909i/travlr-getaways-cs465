@@ -1,12 +1,13 @@
 const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
+const {
+  login,
+  startServer,
+  stopServer,
+  testAdmin,
+} = require("./test-support");
 
 const port = process.env.PORT || "3001";
 const baseUrl = `http://127.0.0.1:${port}`;
-const adminCredentials = {
-  email: "admin@travlr.com",
-  password: "TravlrAdmin!2026",
-};
 const newTrip = {
   order: 5,
   code: "lagoon-escape",
@@ -21,72 +22,22 @@ const newTrip = {
     "This trip includes a gentle boat ride, a short lagoon stop, and time to relax before returning to the dock.",
 };
 
-function startServer() {
-  return new Promise((resolve, reject) => {
-    const serverProcess = spawn(process.execPath, ["app.js"], {
-      cwd: process.cwd(),
-      env: { ...process.env, PORT: port },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-
-    const timeout = setTimeout(() => {
-      serverProcess.kill("SIGTERM");
-      reject(new Error("Timed out waiting for the Travlr server to start."));
-    }, 15000);
-
-    function handleReady(data) {
-      const output = data.toString();
-
-      if (output.includes("Travlr Getaways is running")) {
-        clearTimeout(timeout);
-        serverProcess.stdout.off("data", handleReady);
-        resolve(serverProcess);
-      }
-    }
-
-    serverProcess.stdout.on("data", handleReady);
-    serverProcess.stderr.on("data", (data) => {
-      const output = data.toString();
-      if (output.trim()) {
-        process.stderr.write(output);
-      }
-    });
-    serverProcess.on("exit", (code) => {
-      clearTimeout(timeout);
-      if (code !== 0) {
-        reject(new Error(`Travlr server exited early with code ${code}.`));
-      }
-    });
-  });
-}
-
-async function stopServer(serverProcess) {
-  await new Promise((resolve) => {
-    serverProcess.once("exit", resolve);
-    serverProcess.kill("SIGTERM");
-  });
-}
-
 async function verifyApi() {
-  const serverProcess = await startServer();
+  const serverProcess = await startServer(port);
 
   try {
-    const loginResponse = await fetch(`${baseUrl}/api/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(adminCredentials),
-    });
-    const loginBody = await loginResponse.json();
-    const authHeaders = {
-      Authorization: `Bearer ${loginBody.token}`,
-      "Content-Type": "application/json",
-    };
+    const { response: loginResponse, body: loginBody } = await login(
+      baseUrl,
+      testAdmin
+    );
 
     assert.equal(loginResponse.status, 200);
     assert.equal(typeof loginBody.token, "string");
 
+    const authHeaders = {
+      Authorization: `Bearer ${loginBody.token}`,
+      "Content-Type": "application/json",
+    };
     const tripsResponse = await fetch(`${baseUrl}/api/trips`);
     const trips = await tripsResponse.json();
 
@@ -106,11 +57,14 @@ async function verifyApi() {
     assert.equal(trip.code, "dawsons-reef");
     assert.equal(typeof trip.description, "string");
 
-    const missingTripResponse = await fetch(`${baseUrl}/api/trips/not-a-real-trip`, {
-      headers: {
-        Authorization: `Bearer ${loginBody.token}`,
-      },
-    });
+    const missingTripResponse = await fetch(
+      `${baseUrl}/api/trips/not-a-real-trip`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.token}`,
+        },
+      }
+    );
     const missingTrip = await missingTripResponse.json();
 
     assert.equal(missingTripResponse.status, 404);
@@ -142,8 +96,10 @@ async function verifyApi() {
         alt: "Lagoon Escape Updated",
         date: "April 25, 2026",
         summary: "Updated summary for the lagoon trip.",
-        description: "Lagoon Escape is updated with new details for the admin SPA test.",
-        details: "This update checks that the trip can be edited and saved through the API.",
+        description:
+          "Lagoon Escape is updated with new details for the admin SPA test.",
+        details:
+          "This update checks that the trip can be edited and saved through the API.",
       }),
     });
     const updatedTrip = await updateResponse.json();
@@ -160,11 +116,14 @@ async function verifyApi() {
 
     assert.equal(deleteResponse.status, 204);
 
-    const afterDeleteResponse = await fetch(`${baseUrl}/api/trips/${newTrip.code}`, {
-      headers: {
-        Authorization: `Bearer ${loginBody.token}`,
-      },
-    });
+    const afterDeleteResponse = await fetch(
+      `${baseUrl}/api/trips/${newTrip.code}`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.token}`,
+        },
+      }
+    );
     const afterDeleteBody = await afterDeleteResponse.json();
 
     assert.equal(afterDeleteResponse.status, 404);
@@ -178,7 +137,9 @@ async function verifyApi() {
     console.log("PUT /api/trips/lagoon-escape -> 200 updates a trip");
     console.log("DELETE /api/trips/lagoon-escape -> 204 deletes a trip");
     console.log("/travel reflects the new trip after it is added");
-    console.log("GET /api/trips/not-a-real-trip with token -> 404 with JSON error");
+    console.log(
+      "GET /api/trips/not-a-real-trip with token -> 404 with JSON error"
+    );
   } finally {
     await stopServer(serverProcess);
   }

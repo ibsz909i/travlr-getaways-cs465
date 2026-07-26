@@ -2,6 +2,9 @@ node_modules/
 app_admin/node_modules/
 app_admin/dist/
 app_admin/.angular/
+.env
+.env.*
+!.env.example
 .playwright-cli/
 output/
 .DS_Store

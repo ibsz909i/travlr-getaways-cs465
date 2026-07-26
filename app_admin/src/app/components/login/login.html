@@ -7,9 +7,11 @@
     </p>
   </div>
 
-  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
-    {{ errorMessage }}
-  </div>
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
 
   <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
     <div>
@@ -19,9 +21,9 @@
         class="form-control"
         type="email"
         formControlName="email"
-        placeholder="admin@travlr.com"
+        placeholder="admin@example.test"
         autocomplete="username"
-      />
+        />
     </div>
 
     <div>
@@ -33,16 +35,18 @@
         formControlName="password"
         placeholder="Enter your password"
         autocomplete="current-password"
-      />
+        />
     </div>
 
     <div class="login-note">
       After a successful sign in, the admin trip list and edit screens will unlock.
     </div>
 
-    <div class="validation-message" *ngIf="form.invalid && form.touched">
-      Enter both email and password before signing in.
-    </div>
+    @if (form.invalid && form.touched) {
+      <div class="validation-message">
+        Enter both email and password before signing in.
+      </div>
+    }
 
     <button class="btn btn-primary" type="submit" [disabled]="signingIn">
       {{ signingIn ? 'Signing In...' : 'Sign In' }}

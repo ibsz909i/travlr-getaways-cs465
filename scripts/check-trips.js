@@ -1,5 +1,8 @@
 const { openConnection, closeConnection } = require("../app_api/models/db");
 const Trip = require("../app_api/models/trip");
+const { testEnvironment } = require("./test-support");
+
+Object.assign(process.env, testEnvironment);
 
 async function inspectTrips() {
   try {

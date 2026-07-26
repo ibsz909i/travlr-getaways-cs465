@@ -5,12 +5,14 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
+    "create-admin": "node scripts/create-admin.js",
+    "test-config": "node scripts/test-config.js",
     "inspect-db": "node scripts/check-trips.js",
     "test-api": "node scripts/test-api.js",
     "test-security": "node scripts/test-security.js",
     "admin:start": "npm --prefix app_admin start",
     "admin:build": "npm --prefix app_admin run build",
-    "admin:test": "npm --prefix app_admin run test -- --watch=false --browsers=ChromeHeadless"
+    "admin:test": "npm --prefix app_admin run test"
   },
   "keywords": [
     "express",

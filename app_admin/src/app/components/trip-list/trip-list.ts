@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Trip } from '../../models/trip.model';
@@ -8,8 +8,9 @@ import { TripCard } from '../trip-card/trip-card';
 
 @Component({
   selector: 'app-trip-list',
-  imports: [CommonModule, FormsModule, RouterLink, TripCard],
+  imports: [FormsModule, RouterLink, TripCard],
   templateUrl: './trip-list.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trip-list.css',
 })
 export class TripList implements OnInit {

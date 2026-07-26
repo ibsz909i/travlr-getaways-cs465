@@ -37,7 +37,19 @@ Start the Angular admin app:
 npm run admin:start
 ```
 
-The Express site runs on `http://localhost:3000`. The Angular admin app runs on the Angular development server. For local testing, the seeded admin account is `admin@travlr.com` with password `TravlrAdmin!2026`.
+The Express site runs on `http://localhost:3000`. The Angular admin app runs on the Angular development server.
+
+Runtime startup is fail-closed. Set `MONGODB_URI` and a unique `JWT_SECRET` of at least 32 characters through your deployment platform or secret manager before starting the server. `.env.example` documents the required names, but the application does not load `.env` files automatically.
+
+Create the first administrator as a one-time setup operation. Supply `MONGODB_URI`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, and an `ADMIN_PASSWORD` of at least 12 characters, then run:
+
+```bash
+npm run create-admin
+```
+
+The command normalizes the email, refuses duplicates, hashes the password, and never prints it.
+
+> **Credential rotation required:** a previous bootstrap administrator was published in repository history. Treat that account as compromised. Delete or rotate any matching account in every deployed database before publishing or deploying this revision.
 
 ## Testing
 
@@ -45,6 +57,7 @@ The project includes scripts for checking the database seed data, API routes, se
 
 ```bash
 npm run inspect-db
+npm run test-config
 npm run test-api
 npm run test-security
 npm run admin:test

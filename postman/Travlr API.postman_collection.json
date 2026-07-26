@@ -31,7 +31,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@travlr.com\",\n  \"password\": \"TravlrAdmin!2026\"\n}"
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/login",
@@ -230,6 +230,14 @@
     },
     {
       "key": "authToken",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.test"
+    },
+    {
+      "key": "adminPassword",
       "value": ""
     }
   ]

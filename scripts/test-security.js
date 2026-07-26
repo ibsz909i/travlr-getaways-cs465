@@ -1,71 +1,213 @@
 const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
+const { MongoMemoryServer } = require("mongodb-memory-server");
+const mongoose = require("mongoose");
+const User = require("../app_api/models/user");
+const { closeConnection, openConnection } = require("../app_api/models/db");
+const {
+  createProcessEnvironment,
+  legacyAdminCredentials,
+  login,
+  startServer,
+  stopServer,
+  testAdmin,
+  testEnvironment,
+} = require("./test-support");
 
 const port = process.env.PORT || "3002";
 const baseUrl = `http://127.0.0.1:${port}`;
-const adminCredentials = {
-  email: "admin@travlr.com",
-  password: "TravlrAdmin!2026",
-};
 
-function startServer() {
-  return new Promise((resolve, reject) => {
+function runCommand(script, environment) {
+  return spawnSync(process.execPath, [script], {
+    cwd: process.cwd(),
+    env: createProcessEnvironment(environment),
+    encoding: "utf8",
+  });
+}
+
+async function verifyCreateAdminCommand() {
+  const memoryServer = await MongoMemoryServer.create();
+  const environment = {
+    NODE_ENV: "production",
+    MONGODB_URI: memoryServer.getUri("travlr-admin-command"),
+    JWT_SECRET: testEnvironment.JWT_SECRET,
+    ADMIN_NAME: testAdmin.name,
+    ADMIN_EMAIL: testAdmin.email,
+    ADMIN_PASSWORD: testAdmin.password,
+  };
+
+  try {
+    const created = runCommand("scripts/create-admin.js", environment);
+
+    assert.equal(created.status, 0, created.stderr);
+    assert.match(created.stdout, new RegExp(testAdmin.email));
+    assert.doesNotMatch(created.stdout, new RegExp(testAdmin.password));
+    assert.doesNotMatch(created.stderr, new RegExp(testAdmin.password));
+
+    await mongoose.connect(environment.MONGODB_URI);
+    const user = await User.findOne({ email: testAdmin.email });
+
+    assert.equal(user?.role, "admin");
+    assert.equal(user?.validPassword(testAdmin.password), true);
+    await mongoose.connection.close();
+
+    const duplicate = runCommand("scripts/create-admin.js", environment);
+
+    assert.notEqual(duplicate.status, 0);
+    assert.match(duplicate.stderr, /already exists/i);
+
+    const shortPassword = runCommand("scripts/create-admin.js", {
+      ...environment,
+      ADMIN_EMAIL: "short-password@example.test",
+      ADMIN_PASSWORD: "too-short",
+    });
+
+    assert.notEqual(shortPassword.status, 0);
+    assert.match(shortPassword.stderr, /12 characters/i);
+  } finally {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.close();
+    }
+    await memoryServer.stop();
+  }
+}
+
+async function verifyProductionFailsClosed() {
+  await new Promise((resolve, reject) => {
     const serverProcess = spawn(process.execPath, ["app.js"], {
       cwd: process.cwd(),
-      env: { ...process.env, PORT: port },
+      env: createProcessEnvironment({
+        NODE_ENV: "production",
+        PORT: String(Number(port) + 20),
+      }),
       stdio: ["ignore", "pipe", "pipe"],
     });
-
+    let stderr = "";
     const timeout = setTimeout(() => {
       serverProcess.kill("SIGTERM");
-      reject(new Error("Timed out waiting for the Travlr server to start."));
-    }, 15000);
+      reject(new Error("Production startup did not fail closed."));
+    }, 10_000);
 
-    function handleReady(data) {
-      const output = data.toString();
-
-      if (output.includes("Travlr Getaways is running")) {
-        clearTimeout(timeout);
-        serverProcess.stdout.off("data", handleReady);
-        resolve(serverProcess);
-      }
-    }
-
-    serverProcess.stdout.on("data", handleReady);
     serverProcess.stderr.on("data", (data) => {
-      const output = data.toString();
-      if (output.trim()) {
-        process.stderr.write(output);
+      stderr += data.toString();
+    });
+    serverProcess.stdout.on("data", (data) => {
+      if (data.toString().includes("Travlr Getaways is running")) {
+        clearTimeout(timeout);
+        serverProcess.kill("SIGTERM");
+        reject(new Error("Production started without required configuration."));
       }
     });
-    serverProcess.on("exit", (code) => {
+    serverProcess.once("exit", (code) => {
       clearTimeout(timeout);
-      if (code !== 0) {
-        reject(new Error(`Travlr server exited early with code ${code}.`));
+      try {
+        assert.notEqual(code, 0);
+        assert.match(stderr, /MONGODB_URI/);
+        resolve();
+      } catch (error) {
+        reject(error);
       }
     });
   });
 }
 
-async function stopServer(serverProcess) {
-  await new Promise((resolve) => {
-    serverProcess.once("exit", resolve);
-    serverProcess.kill("SIGTERM");
+async function verifyNormalDatabaseHasNoDefaultAdministrator() {
+  const memoryServer = await MongoMemoryServer.create();
+  const originalEnvironment = {
+    NODE_ENV: process.env.NODE_ENV,
+    MONGODB_URI: process.env.MONGODB_URI,
+    JWT_SECRET: process.env.JWT_SECRET,
+    TRAVLR_USE_MEMORY_DB: process.env.TRAVLR_USE_MEMORY_DB,
+    TEST_ADMIN_NAME: process.env.TEST_ADMIN_NAME,
+    TEST_ADMIN_EMAIL: process.env.TEST_ADMIN_EMAIL,
+    TEST_ADMIN_PASSWORD: process.env.TEST_ADMIN_PASSWORD,
+  };
+
+  Object.assign(process.env, {
+    NODE_ENV: "test",
+    MONGODB_URI: memoryServer.getUri("travlr-empty-users"),
+    JWT_SECRET: testEnvironment.JWT_SECRET,
   });
+  delete process.env.TRAVLR_USE_MEMORY_DB;
+  delete process.env.TEST_ADMIN_NAME;
+  delete process.env.TEST_ADMIN_EMAIL;
+  delete process.env.TEST_ADMIN_PASSWORD;
+
+  try {
+    await openConnection();
+    assert.equal(await User.countDocuments(), 0);
+  } finally {
+    await closeConnection();
+    await memoryServer.stop();
+
+    for (const [key, value] of Object.entries(originalEnvironment)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+  }
+}
+
+function verifyExplicitSecretAcrossProcesses() {
+  const createResult = spawnSync(
+    process.execPath,
+    [
+      "-e",
+      "process.stdout.write(require('./app_api/services/jwt').createToken({sub:'synthetic-user'}))",
+    ],
+    {
+      cwd: process.cwd(),
+      env: createProcessEnvironment(testEnvironment),
+      encoding: "utf8",
+    }
+  );
+
+  assert.equal(createResult.status, 0, createResult.stderr);
+
+  const verifyResult = spawnSync(
+    process.execPath,
+    [
+      "-e",
+      "const payload=require('./app_api/services/jwt').verifyToken(process.argv[1]); process.stdout.write(payload.sub)",
+      createResult.stdout,
+    ],
+    {
+      cwd: process.cwd(),
+      env: createProcessEnvironment(testEnvironment),
+      encoding: "utf8",
+    }
+  );
+
+  assert.equal(verifyResult.status, 0, verifyResult.stderr);
+  assert.equal(verifyResult.stdout, "synthetic-user");
 }
 
 async function verifySecurity() {
-  const serverProcess = await startServer();
+  await verifyCreateAdminCommand();
+  await verifyProductionFailsClosed();
+  await verifyNormalDatabaseHasNoDefaultAdministrator();
+  verifyExplicitSecretAcrossProcesses();
+
+  const serverProcess = await startServer(port);
 
   try {
+    const { response: legacyResponse } = await login(
+      baseUrl,
+      legacyAdminCredentials
+    );
+
+    assert.equal(legacyResponse.status, 401);
+
     const invalidLoginResponse = await fetch(`${baseUrl}/api/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        email: adminCredentials.email,
-        password: "wrong-password",
+        email: testAdmin.email,
+        password: "wrong-synthetic-password",
       }),
     });
     const invalidLoginBody = await invalidLoginResponse.json();
@@ -73,24 +215,22 @@ async function verifySecurity() {
     assert.equal(invalidLoginResponse.status, 401);
     assert.match(invalidLoginBody.message, /incorrect/i);
 
-    const unauthorizedTripResponse = await fetch(`${baseUrl}/api/trips/sunset-bay`);
+    const unauthorizedTripResponse = await fetch(
+      `${baseUrl}/api/trips/sunset-bay`
+    );
     const unauthorizedTripBody = await unauthorizedTripResponse.json();
 
     assert.equal(unauthorizedTripResponse.status, 401);
     assert.match(unauthorizedTripBody.message, /token/i);
 
-    const loginResponse = await fetch(`${baseUrl}/api/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(adminCredentials),
-    });
-    const loginBody = await loginResponse.json();
+    const { response: loginResponse, body: loginBody } = await login(
+      baseUrl,
+      testAdmin
+    );
 
     assert.equal(loginResponse.status, 200);
     assert.equal(typeof loginBody.token, "string");
-    assert.equal(loginBody.user.email, adminCredentials.email);
+    assert.equal(loginBody.user.email, testAdmin.email);
 
     const profileResponse = await fetch(`${baseUrl}/api/profile`, {
       headers: {
@@ -100,25 +240,28 @@ async function verifySecurity() {
     const profileBody = await profileResponse.json();
 
     assert.equal(profileResponse.status, 200);
-    assert.equal(profileBody.user.name, "Travlr Admin");
+    assert.equal(profileBody.user.name, testAdmin.name);
     assert.equal(profileBody.user.role, "admin");
 
-    const securedTripResponse = await fetch(`${baseUrl}/api/trips/sunset-bay`, {
-      headers: {
-        Authorization: `Bearer ${loginBody.token}`,
-      },
-    });
+    const securedTripResponse = await fetch(
+      `${baseUrl}/api/trips/sunset-bay`,
+      {
+        headers: {
+          Authorization: `Bearer ${loginBody.token}`,
+        },
+      }
+    );
     const securedTripBody = await securedTripResponse.json();
 
     assert.equal(securedTripResponse.status, 200);
     assert.equal(securedTripBody.code, "sunset-bay");
 
     console.log("Security verification passed.");
-    console.log("POST /api/login with wrong password -> 401");
-    console.log("GET /api/trips/sunset-bay without token -> 401");
-    console.log("POST /api/login with mock admin data -> 200");
-    console.log("GET /api/profile with token -> 200");
-    console.log("GET /api/trips/sunset-bay with token -> 200");
+    console.log("Production startup fails closed without required configuration");
+    console.log("Normal databases receive no default administrator");
+    console.log("Known public administrator login -> 401");
+    console.log("Synthetic test administrator login -> 200");
+    console.log("JWT tokens verify across processes with the explicit test secret");
   } finally {
     await stopServer(serverProcess);
   }
